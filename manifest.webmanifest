@@ -1,0 +1,16 @@
+{
+  "name": "நாள் நலம் - KL Panchangam",
+  "short_name": "KL Panchangam",
+  "description": "Daily Thirukanitha Panchangam for Kuala Lumpur in Tamil and English",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f4ec",
+  "theme_color": "#a86b12",
+  "lang": "ta",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

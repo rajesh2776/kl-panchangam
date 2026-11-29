@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panchangam</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f4ec;--panel:#ffffff;--line:#e7e1d3;--ink:#231e36;--mute:#6b6480;--gold:#a86b12}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}
+h1{font-family:Fraunces,serif;font-weight:600;font-size:34px;margin:0}
+h1 small{display:block;font-family:Inter;font-size:13px;font-weight:500;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.sub{color:var(--mute);margin-top:6px}
+.facts{display:grid;grid-template-columns:repeat(2,auto);gap:8px 26px;font-size:13px}
+.facts b{display:block;font-size:16px;color:var(--ink);font-weight:600}
+.facts span{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(500px,1fr));gap:22px;margin-top:22px}
+.card{position:relative;overflow:hidden;box-shadow:0 6px 24px rgba(60,40,90,.08);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 22px 16px}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--acc,#e8a33d)}
+.leg{font-size:14.5px}.leg .sw{width:12px!important;height:12px!important;border-radius:3px}
+.card.wide{grid-column:1/-1}
+.rasi{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start}
+.rasi svg{margin:6px 0}
+.pt{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
+.pt th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mute);font-weight:600;padding:8px 6px;border-bottom:2px solid var(--line)}
+.pt td{padding:8px 6px;border-bottom:1px solid var(--line)}
+.pt .num{font-variant-numeric:tabular-nums}
+.pt .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.pt .r.c{color:#b4461f;background:#fdeee3}
+.pt .r{font-size:11px;font-weight:700;color:#c0392b;background:#fbe9e7;border-radius:4px;padding:1px 5px}
+@media (max-width:900px){.rasi{grid-template-columns:1fr}}
+.card h3{font-family:Fraunces,serif;font-weight:600;font-size:24px;margin:2px 0 6px}
+.card svg{display:block;margin:4px auto 8px;max-width:100%;height:auto}
+.leg{list-style:none;margin:8px 0 0;padding:0;font-size:13.5px}
+.leg .sub{grid-column:2/-1;margin-top:-4px!important;white-space:normal;display:block;font-size:12.5px;color:#6b6480;line-height:1.4}.leg .sub b{color:#9b2c22;font-weight:600}
+.leg li{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:start;padding:6px 0;border-top:1px solid var(--line)}
+.leg .sw{width:10px;height:10px;border-radius:2px}
+.leg .t{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+.dsep{display:none}
+svg text{font-family:Inter,sans-serif}
+@media (max-width:560px){.grid{grid-template-columns:1fr}.facts{grid-template-columns:repeat(2,auto)}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1><small>Thirukanitha Panchangam</small><span id="hdate"></span></h1>
+    <div class="sub" id="hsub"></div>
+    <div class="sub">Kuala Lumpur · Malaysia Time</div>
+  </div>
+  <div class="facts" id="facts"></div>
+</header>
+<section class="grid" id="cards"></section>
+</div>
+
+<script>
+{
+const HASH="__HASH__";
+const D=__DATA__;const META=__META__;const L=META.en;window.L=L;
+const TITHI=["Prathama","Dvitiya","Tritiya","Chaturthi","Panchami","Shashti","Saptami","Ashtami","Navami","Dashami","Ekadashi","Dvadashi","Trayodashi","Chaturdashi"];
+const tithiName=i=>{const k=i%15;if(k===14)return i<15?"Pournami (Full Moon)":"Amavasya (New Moon)";return (i<15?"Shukla ":"Krishna ")+TITHI[k];};
+const NAK=["Aswini","Bharani","Karthigai","Rohini","Mirugasirisham","Thiruvathirai","Punarpoosam","Poosam","Ayilyam","Magam","Pooram","Uthiram","Hastham","Chithirai","Swathi","Visakam","Anusham","Kettai","Moolam","Pooradam","Uthiradam","Thiruvonam","Avittam","Sathayam","Poorattathi","Uthirattathi","Revathi"];
+const short=s=>s.replace(/ \(.*\)/,"");
+const RASI_G=["Mesham","Rishabam","Mithunam","Kadagam","Simmam","Kanni","Thulam","Viruchigam","Dhanusu","Magaram","Kumbam","Meenam"];
+const SHUNYA=[[6,9],[8,11],[4,9],[1,10],[2,5],[0,4],[3,8],[2,5],[4,7],[4,7],[8,11],[6,9],[1,4],[2,5,8,11]];
+const shunyaOf=i=>{const k=i%15;return k===14?[]:SHUNYA[k];};
+const YOGA=["Vishkambha","Priti","Ayushman","Saubhagya","Shobhana","Atiganda","Sukarma","Dhriti","Shula","Ganda","Vriddhi","Dhruva","Vyaghata","Harshana","Vajra","Siddhi","Vyatipata","Variyan","Parigha","Shiva","Siddha","Sadhya","Shubha","Shukla","Brahma","Indra","Vaidhriti"];
+const KMOV=["Bavam","Balavam","Kaulavam","Thaithulam","Karasai","Vanisai","Pathirai"];
+const karName=k=>k===0?"Kimsthuknam":k===57?"Sakuni":k===58?"Chathushpatham":k===59?"Nagavam":KMOV[(k-1)%7];
+const karBad=k=>k>=57||(k>=1&&k<=56&&(k-1)%7===6);
+
+const C={wax:"#f59e0b",wane:"#4f46e5",subha:"#10b981",asubha:"#e11d48",nakA:"#2563eb",nakB:"#ea580c",yoga:"#84cc16",
+  rahu:"#374151",yama:"#9a3412",gul:"#166534",dayp:"#fde68a",night:"#4f5c9e"};
+const SPAN=D.next-D.sunrise,TAU=Math.PI*2;
+const fmt=(ms,day=true)=>{const d=new Date(ms+30e3+8*3600e3);let h=d.getUTCHours();const m=String(d.getUTCMinutes()).padStart(2,"0");
+  const ap=h<12?"AM":"PM";h=h%12||12;const dd=d.getUTCDate();return `${h}:${m} ${ap}`+(day&&dd!==META.dd?` (${dd} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()]})`:"");};
+const ang=t=>(t-D.sunrise)/SPAN*TAU;
+const P=(cx,cy,r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];
+function arc(cx,cy,r0,r1,a0,a1){if(a1-a0>=TAU-1e-6)a1=a0+TAU-1e-4;
+  const L=a1-a0>Math.PI?1:0,[x0,y0]=P(cx,cy,r1,a0),[x1,y1]=P(cx,cy,r1,a1);
+  if(r0<=0)return `M${cx},${cy}L${x0},${y0}A${r1},${r1} 0 ${L} 1 ${x1},${y1}Z`;
+  const [x2,y2]=P(cx,cy,r0,a1),[x3,y3]=P(cx,cy,r0,a0);
+  return `M${x0},${y0}A${r1},${r1} 0 ${L} 1 ${x1},${y1}L${x2},${y2}A${r0},${r0} 0 ${L} 0 ${x3},${y3}Z`;}
+const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16);const r=n>>16,g=n>>8&255,b=n&255;const m=c=>Math.round(f>=0?c+(255-c)*f:c*(1+f));return `rgb(${m(r)},${m(g)},${m(b)})`;};
+const lum=col=>{let r,g,b;if(col[0]==="#"){const n=parseInt(col.slice(1),16);r=n>>16;g=n>>8&255;b=n&255;}else{[r,g,b]=col.match(/\d+/g).map(Number);}
+  return (0.299*r+0.587*g+0.114*b)/255;};
+const inkFor=col=>lum(col)>0.6?"#1b1530":"#ffffff";
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+const S=550,c=S/2,R=175;let TOPHW=40;
+function radial(a,label,col="#fff",strong=false,dash=false){
+  const [x0,y0]=P(c,c,0,a),[x1,y1]=P(c,c,R,a);
+  let g=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#fff" stroke-width="${dash?1.4:(strong?2.5:1.6)}"${dash?' stroke-dasharray="3 4" opacity=".95"':""}/>`;
+  if(!label) return g;
+  const [t0x,t0y]=P(c,c,R+1,a),[t1x,t1y]=P(c,c,R+11,a);
+  g+=`<line x1="${t0x}" y1="${t0y}" x2="${t1x}" y2="${t1y}" stroke="#1b1530" stroke-width="2"/>`;
+  const w=label.length*8.8+18,h=26;let [px,py]=P(c,c,R+12+Math.abs(Math.sin(a))*w/2+Math.abs(Math.cos(a))*h/2+2,a);
+  if(py<c-R+24&&Math.abs(px-c)<TOPHW+w/2+6) px=c+Math.sign(px-c||1)*(TOPHW+w/2+6);
+  g+=`<rect x="${px-w/2}" y="${py-h/2}" width="${w}" height="${h}" rx="13" fill="#1b1530"/><text x="${px}" y="${py+5.6}" text-anchor="middle" font-size="15.5" font-weight="700" fill="#fff">${label}</text>`;
+  return g;}
+function sunriseMark(endLabel){
+  let g=`<line x1="${c}" y1="${c}" x2="${c}" y2="${c-R-4}" stroke="#fff" stroke-width="3.2"/><line x1="${c}" y1="${c-R-1}" x2="${c}" y2="${c-R-8}" stroke="#231e36" stroke-width="2"/>`;
+  if(endLabel) g+=`<text x="${c+6}" y="${c-R-10}" text-anchor="start" font-size="16" font-weight="700" fill="#1b1530">${fmt(D.sunrise)}</text><text x="${c-6}" y="${c-R-10}" text-anchor="end" font-size="16" font-weight="700" fill="#1b1530">${endLabel}</text>`;
+  else g+=`<text x="${c}" y="${c-R-12}" text-anchor="middle" font-size="16" font-weight="700" fill="#1b1530">${fmt(D.sunrise)}</text>`;
+  return g;}
+function sliceLabel(a0,a1,l1,l2,col="#14122b",l3=""){const frac=(a1-a0)/TAU;if(!l1)return "";const fs=Math.max(15,Math.min(30,12+frac*24)),fs2=Math.max(12,fs*.6);
+  if(frac<.12){if(frac<.012)return "";const am=(a0+a1)/2,deg=am*180/Math.PI,left=deg>180&&deg<360,[tx,ty]=P(c,c,R*.72,am);
+    return `<text x="${tx}" y="${ty}" dy="4" text-anchor="middle" transform="rotate(${(left?deg+90:deg-90).toFixed(2)} ${tx} ${ty})" font-size="14.5" font-weight="700" fill="${col}">${esc(l1)}</text>`;}
+  const am=l3&&frac<.5?a0+(a1-a0)*.57:(a0+a1)/2,[tx,ty]=P(c,c,frac>.85?R*.4:(frac<.12?R*.5:(l3&&frac<.5?R*.64:R*.56)),am);if(frac<.12)l2="";
+  return `<text x="${tx}" y="${ty+(l2?-2:fs*.35)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${col}">${esc(l1)}</text>`+(l2?`<text x="${tx}" y="${ty+fs2+6}" text-anchor="middle" font-size="${fs2}" font-weight="500" fill="${col}" opacity=".92">${esc(l2)}</text>`:"")+(l2&&l3?`<text x="${tx}" y="${ty+32}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${esc(l3)}</text>`:"");}
+const GR={};let grN=0;
+const toHex=col=>{if(col[0]==="#")return col;const [r,g,b]=col.match(/\d+/g).map(Number);return "#"+[r,g,b].map(v=>v.toString(16).padStart(2,"0")).join("");};
+const gfill=col=>{const h=toHex(col);if(!GR[h])GR[h]="g"+(grN++);return `url(#${GR[h]})`;};
+const gradDefs=()=>Object.entries(GR).map(([h,id])=>`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(h,.22)}"/><stop offset="1" stop-color="${shade(h,-.12)}"/></linearGradient>`).join("");
+const svgWrap=(g,lab)=>`<svg viewBox="0 0 ${S} ${S}" width="${S}" role="img" aria-label="${lab}"><defs>${gradDefs()}<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#3c2a5a" flood-opacity=".18"/></filter></defs><circle cx="${c}" cy="${c}" r="${R}" fill="#fff" filter="url(#sh)"/>${g}<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="#fff" stroke-width="3"/></svg>`;
+function innerPie(list){TOPHW=40;let g="",lines="";
+  list.forEach(x=>{const a0=ang(Math.max(x.s,D.sunrise)),a1=ang(Math.min(x.e,D.next));
+    g+=`<path d="${arc(c,c,0,R,a0,a1)}" fill="${gfill(x.fill)}"></path>`;
+    g+=sliceLabel(a0,a1,x.l1,x.l2,x.ink||inkFor(x.fill),x.l3);
+    if(x.e<D.next&&!x.noLine) lines+=radial(a1,x.label===false?"":fmt(x.e,false),"#fff",true,!!x.dash);});
+  return g+lines;}
+const legend=a=>`<ul class="leg">${a.map(([col,n,s,e,sub])=>`<li><span class="sw" style="background:${col}"></span><span>${esc(n)}</span><span class="t">${fmt(s)} – ${fmt(e)}</span>${sub?`<small class="sub">${sub}</small>`:""}</li>`).join("")}</ul>`;
+const card=(title,svg,leg,acc)=>`<article class="card" style="--acc:${acc||"#e8a33d"}"><h3>${title}</h3>${svg}${leg}</article>`;
+
+document.getElementById("facts").innerHTML=[["Sunrise",fmt(D.sunrise)],["Sunset",fmt(D.sunset)]]
+  .map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("");
+
+const dayLen=D.sunset-D.sunrise,part=dayLen/8;
+const KAL=[[META.kal[0],"Rahu Kalam",C.rahu],[META.kal[1],"Yamagandam",C.yama],[META.kal[2],"Gulikai Kalam",C.gul]];
+const kalOf=p=>KAL.find(k=>k[0]===p);
+const dAng=t=>(t-D.sunrise)/dayLen*TAU;
+const cards=[];
+(function(){TOPHW=140;let g="",lines="";
+  const segs=[];let p=0;
+  while(p<8){const k=kalOf(p);if(k){segs.push({s:D.sunrise+p*part,e:D.sunrise+(p+1)*part,k});p++;}
+    else{let q=p;while(q<8&&!kalOf(q))q++;segs.push({s:D.sunrise+p*part,e:D.sunrise+q*part,k:null});p=q;}}
+  segs.forEach(x=>{const a0=dAng(x.s),a1=dAng(x.e);
+    g+=`<path d="${arc(c,c,0,R,a0,a1)}" fill="${gfill(x.k?x.k[2]:C.dayp)}"></path>`;
+    if(x.k){
+      if(a0>1e-6) lines+=radial(a0,fmt(x.s,false),"#fff",true);
+      if(a1<TAU-1e-6) lines+=radial(a1,fmt(x.e,false),"#fff",true);
+      const am=(a0+a1)/2,deg=am*180/Math.PI,left=deg>180&&deg<360,[tx,ty]=P(c,c,R*.55,am);
+      lines+=`<text x="${tx}" y="${ty}" dy="4" text-anchor="middle" transform="rotate(${(left?deg+90:deg-90).toFixed(2)} ${tx} ${ty})" font-size="16" font-weight="700" fill="#fff" letter-spacing=".3">${x.k[1]}</text>`;}
+  });
+  g+=lines+sunriseMark(fmt(D.sunset));
+  const leg=KAL.slice().sort((a,b)=>a[0]-b[0]).map(k=>[k[2],k[1],D.sunrise+k[0]*part,D.sunrise+(k[0]+1)*part]);
+  cards.push(card(L.dayTitle,svgWrap(g,"Day pie"),legend(leg),"#374151"));
+})();
+(function(){const segs=D.tithi;
+  const g=innerPie(segs.map((s,j)=>{const base=s.i<15?C.wax:C.wane;return {s:s.s,e:s.e,fill:j%2?shade(base,-.3):base,l1:tithiName(s.i).replace(/^(Shukla|Krishna) /,""),l2:""};}))+sunriseMark();
+  cards.push(card("Tithi",svgWrap(g,"Tithi pie"),
+    legend(segs.map((s,j)=>[j%2?shade(s.i<15?C.wax:C.wane,-.3):(s.i<15?C.wax:C.wane),tithiName(s.i),s.s,s.e,shunyaOf(s.i).length?`Tithi Shunya Rasi: <b>${shunyaOf(s.i).map(r=>RASI_G[r]).join(", ")}</b>`:"Tithi Shunya Rasi: none"])),"#f59e0b"));
+})();
+(function(){const ps=D.pada,ns=D.nak;
+  const nakCol=n=>n===ns[0].i?C.nakA:C.nakB;
+  const g=innerPie(ps.map((p,j)=>{const n=Math.floor(p.i/4),q=p.i%4+1;const nextStar=ps[j+1]?Math.floor(ps[j+1].i/4)!==n:true;
+      return {s:p.s,e:p.e,fill:nakCol(n),l1:"Pada "+q,l2:short(NAK[n]),dash:!nextStar};}))+sunriseMark();
+  const leg=ps.map(p=>{const n=Math.floor(p.i/4),q=p.i%4+1;const vp=(p.i+108-87)%108,vn=Math.floor(vp/4),vq=vp%4+1;const cp=(p.i+108-63)%108,cn=Math.floor(cp/4),cq=cp%4+1;
+    return [nakCol(n),`${short(NAK[n])} · Pada ${q}`,p.s,p.e,`Vainasikam: <b>${short(NAK[vn])} pada ${vq}</b><br>Chandrashtamam: <b>${short(NAK[cn])} pada ${cq}</b>`];});
+  cards.push(card("Nakshatra (Star) with Padas",svgWrap(g,"Nakshatra pie"),legend(leg),"#2563eb"));
+})();
+(function(){const segs=D.yoga;
+  const g=innerPie(segs.map((s,j)=>({s:s.s,e:s.e,fill:j%2?"#15803d":C.yoga,l1:YOGA[s.i],l2:""})))+sunriseMark();
+  cards.push(card("Yogam",svgWrap(g,"Yogam pie"),legend(segs.map((s,j)=>[j%2?"#15803d":C.yoga,YOGA[s.i],s.s,s.e])),"#16a34a"));
+})();
+(function(){const segs=D.karana;const col=(k,j)=>{const b=karBad(k)?C.asubha:C.subha;return shade(b,[0,-.42,.38][j%3]);};
+  const g=innerPie(segs.map((s,j)=>({s:s.s,e:s.e,fill:col(s.i,j),l1:karName(s.i),l2:""})))+sunriseMark();
+  cards.push(card("Karanam",svgWrap(g,"Karanam pie"),legend(segs.map((s,j)=>[col(s.i,j),karName(s.i),s.s,s.e])),"#10b981"));
+})();
+(function(){
+  const PL=__PLANETS__;
+  const RASI=["Mesham","Rishabam","Mithunam","Kadagam","Simmam","Kanni","Thulam","Viruchigam","Dhanusu","Magaram","Kumbam","Meenam"];
+  const CELL={11:[0,0],0:[0,1],1:[0,2],2:[0,3],3:[1,3],4:[2,3],5:[3,3],6:[3,2],7:[3,1],8:[3,0],9:[2,0],10:[1,0]};
+  const SUN=PL.find(p=>p.n==="Sun").lon;
+  const ORB={Moon:12,Mars:17,Mercury:14,Jupiter:11,Venus:10,Saturn:15};
+  PL.forEach(p=>{if(ORB[p.n]){let o=ORB[p.n];if(p.retro&&p.n==="Mercury")o=12;if(p.retro&&p.n==="Venus")o=8;
+    const d=Math.abs(((p.lon-SUN+540)%360)-180);p.comb=d<=o;}});
+  const PC={Lagna:"#a86b12",Sun:"#d4572a",Moon:"#3f6fd8",Mars:"#c0392b",Mercury:"#2f9e5b",Jupiter:"#c88a0e",Venus:"#c2408f",Saturn:"#4a4a7a",Rahu:"#6b5b4b",Ketu:"#8a6d3b"};
+  const dm=x=>{const d=x%30;let D=Math.floor(d),M=Math.round((d-D)*60);if(M===60){D++;M=0;}return `${D}°${String(M).padStart(2,"0")}′`;};
+  const W=440,cs=W/4;let g=`<rect x="1" y="1" width="${W-2}" height="${W-2}" rx="10" fill="#fffdf7" stroke="#3d2f1c" stroke-width="3"/>`;
+  const lagR=Math.floor(PL[0].lon/30);
+  for(let r=0;r<12;r++){const [row,col]=CELL[r],x=col*cs,y=row*cs;
+    const has=PL.filter(p=>Math.floor(p.lon/30)===r).sort((a,b)=>(a.lon-b.lon)||(a.n==="Lagna"?-1:b.n==="Lagna"?1:0));
+    g+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${has.length?"#fff7e6":"#fffdf7"}" stroke="#4a3a22" stroke-width="2"/>`;
+    if(r===lagR) g+=`<line x1="${x}" y1="${y+28}" x2="${x+28}" y2="${y}" stroke="#a86b12" stroke-width="2"/>`;
+    const n=has.length,lh=n>2?22:24,top=y+cs/2-(n-1)*lh/2+6;
+    has.forEach((p,i)=>{const yy=top+i*lh;
+      g+=`<text x="${x+9}" y="${yy}" text-anchor="start" font-size="13" font-weight="700" fill="${PC[p.n]}">${p.n}${p.retro?`<tspan font-size="9.5" dy="-5" fill="#c0392b">R</tspan>`:""}${p.comb?`<tspan font-size="9.5" dy="${p.retro?10:5}" fill="#d4572a">C</tspan>`:""}</text>`;
+      g+=`<text x="${x+cs-8}" y="${yy}" text-anchor="end" font-size="11" font-weight="600" fill="#6b6480" style="font-variant-numeric:tabular-nums">${dm(p.lon)}</text>`;});
+  }
+  g+=`<rect x="${cs}" y="${cs}" width="${cs*2}" height="${cs*2}" fill="#fff" stroke="#4a3a22" stroke-width="2"/>`;
+  g+=`<text x="${W/2}" y="${W/2-30}" text-anchor="middle" font-family="Fraunces" font-size="26" font-weight="600" fill="#231e36">Rasi</text>`;
+  g+=`<text x="${W/2}" y="${W/2+2}" text-anchor="middle" font-size="13.5" fill="#6b6480">${L.longDate}</text>`;
+  g+=`<text x="${W/2}" y="${W/2+24}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#231e36">${fmt(D.sunrise)} · Sunrise</text>`;
+  g+=`<text x="${W/2}" y="${W/2+46}" text-anchor="middle" font-size="12.5" fill="#6b6480">Kuala Lumpur</text>`;
+  const svg=`<svg viewBox="0 0 ${W} ${W}" width="${W}" role="img" aria-label="South Indian rasi chart">${g}</svg>`;
+  const rows=PL.map(p=>{const s=Math.floor(p.lon/(10/3));return `<tr><td><span class="dot" style="background:${PC[p.n]}"></span>${p.n}${p.retro?' <span class="r">R</span>':""}${p.comb?' <span class="r c">C</span>':""}</td><td>${RASI[Math.floor(p.lon/30)]}</td><td class="num">${dm(p.lon)}</td><td>${short(NAK[Math.floor(s/4)])} · ${s%4+1}</td></tr>`;}).join("");
+  const tbl=`<table class="pt"><thead><tr><th>Planet</th><th>Rasi</th><th>Degree</th><th>Star · Pada</th></tr></thead><tbody>${rows}</tbody></table>`;
+  cards.push(`<article class="card wide" style="--acc:#a86b12"><h3>Planetary Positions at Sunrise</h3><div class="rasi"><div>${svg}</div><div>${tbl}</div></div></article>`);
+})();
+
+document.getElementById("cards").innerHTML=cards.join("");
+document.getElementById("hdate").textContent=L.hdate;document.getElementById("hsub").textContent=L.sub;document.title=L.hdate;
+
+/* ----- at-a-glance card (#glance-light) and timeline strip (#timeline-light) ----- */
+(function(){const m=HASH.match(/^#(glance|timeline)-(light|dark)$/);if(!m)return;
+  const kind=m[1],dark=m[2]==="dark",TA=false;
+  const TH=dark?{bg1:"#1d1a3f",bg2:"#0e0c22",ink:"#f6f0e1",mute:"#b9b2d6",gold:"#f2b84b",tile:"#221e48",tile2:"#2a2558",line:"#3a356e",night:"#2c2858"}
+              :{bg1:"#fffaf0",bg2:"#f1ead9",ink:"#1b1530",mute:"#6b6480",gold:"#a86b12",tile:"#ffffff",tile2:"#fbf6ea",line:"#e2d8c2",night:"#e6dfcd"};
+  const W=1080,H=1350;const tW=(s,fs)=>[...String(s)].length*fs*(TA?.62:.56);
+  const COL=dark?{tithi:"#f59e0b",nak:"#3b82f6",yoga:"#4ade80",kar:"#a78bfa",rahu:"#9ca3af",yama:"#ea580c",gul:"#22c55e",sun:"#f2b84b"}:{tithi:"#b45309",nak:"#1d4ed8",yoga:"#15803d",kar:"#6d28d9",rahu:"#4b5563",yama:"#c2410c",gul:"#15803d",sun:"#d97706"};
+  const T={tithi:"Tithi",nak:"Nakshatra",yoga:"Yogam",kar:"Karanam",rahu:"Rahu Kalam",yama:"Yamagandam",gul:"Gulikai",until:"until",then:"then",sr:"Sunrise",ss:"Sunset"};
+  const untilTxt=e=>`${T.until} ${fmt(e)}`;
+  const rng=(s,e)=>{const A=fmt(s,false),B=fmt(e,false);const [t1,a1]=A.split(" "),[t2,a2]=B.split(" ");return a1===a2?`${t1} – ${t2} ${a2}`:`${A} – ${B}`;};
+  const bg=`<defs><radialGradient id="bgg" cx="50%" cy="25%" r="85%"><stop offset="0" stop-color="${TH.bg1}"/><stop offset="1" stop-color="${TH.bg2}"/></radialGradient>
+    <filter id="tsh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1a1035" flood-opacity="${dark?.45:.10}"/></filter></defs><rect width="${W}" height="${H}" fill="url(#bgg)"/>`;
+  const hd=`<text x="44" y="60" font-size="24" font-weight="700" fill="${TH.gold}">${esc(L.brand)}</text>
+   <text x="44" y="108" font-size="42" font-weight="800" fill="${TH.ink}">${esc(L.hdate)}</text>
+   <text x="44" y="146" font-size="26" fill="${TH.mute}">${esc(L.sub)}</text>
+   <text x="1036" y="84" text-anchor="end" font-size="20" fill="${TH.mute}">${T.sr} <tspan font-size="26" font-weight="700" fill="${TH.ink}">${fmt(D.sunrise)}</tspan></text>
+   <text x="1036" y="122" text-anchor="end" font-size="20" fill="${TH.mute}">Sunset <tspan font-size="26" font-weight="700" fill="${TH.ink}">${fmt(D.sunset)}</tspan></text>
+   <line x1="44" y1="172" x2="1036" y2="172" stroke="${TH.gold}" stroke-opacity=".45" stroke-width="2"/>`;
+  let body="";
+  if(kind==="glance"){
+    const tile=(x,y,w,h,col,label,value,sub1,sub2,vfs)=>{let s=`<g filter="url(#tsh)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26" fill="${TH.tile}"/></g>
+      <rect x="${x}" y="${y}" width="10" height="${h}" rx="5" fill="${col}"/><circle cx="${x+w-34}" cy="${y+34}" r="10" fill="${col}"/>
+      <text x="${x+34}" y="${y+46}" font-size="26" font-weight="700" fill="${col}" letter-spacing="1.5">${esc(label.toUpperCase())}</text>`;
+      let fs=vfs||48;while(tW(value,fs)>w-60&&fs>26)fs-=2;
+      s+=`<text x="${x+34}" y="${y+46+fs+18}" font-size="${fs}" font-weight="800" fill="${TH.ink}">${esc(value)}</text>`;
+      if(sub1)s+=`<text x="${x+34}" y="${y+h-(sub2?60:28)}" font-size="28" font-weight="600" fill="${TH.ink}" opacity=".85">${esc(sub1)}</text>`;
+      if(sub2)s+=`<text x="${x+34}" y="${y+h-22}" font-size="26" fill="${TH.mute}">${esc(sub2)}</text>`;
+      return s;};
+    const nm=(arr,f)=>[f(arr[0].i),arr[1]?f(arr[1].i):""];
+    const [t1,t2]=nm(D.tithi,tithiName),[n1,n2]=nm(D.nak,i=>short(NAK[i])),[y1,y2]=nm(D.yoga,i=>YOGA[i]),[k1,k2]=nm(D.karana,i=>karName(i));
+    const X1=44,X2=556,TWd=480,G=22;let y=198;
+    body+=tile(X1,y,TWd,250,COL.tithi,T.tithi,t1,untilTxt(D.tithi[0].e),t2?`${T.then}: ${t2}`:"");
+    body+=tile(X2,y,TWd,250,COL.nak,T.nak,n1,untilTxt(D.nak[0].e),n2?`${T.then}: ${n2}`:"");y+=250+G;
+    body+=tile(X1,y,TWd,250,COL.yoga,T.yoga,y1,untilTxt(D.yoga[0].e),y2?`${T.then}: ${y2}`:"");
+    body+=tile(X2,y,TWd,250,COL.kar,T.kar,k1,untilTxt(D.karana[0].e),k2?`${T.then}: ${k2}`:"");y+=250+G;
+    const kz=KAL.map(k=>({s:D.sunrise+k[0]*part,e:D.sunrise+(k[0]+1)*part}));
+    const rk=kz[0],ym=kz[1],gk=kz[2];
+    body+=tile(X1,y,992,200,COL.rahu,T.rahu,rng(rk.s,rk.e),"","",58);y+=200+G;
+    body+=tile(X1,y,TWd,190,COL.yama,T.yama,rng(ym.s,ym.e),"","",40);
+    body+=tile(X2,y,TWd,190,COL.gul,T.gul,rng(gk.s,gk.e),"","",40);y+=190+G;
+    const sunI=(x,yy,col)=>{let s=`<circle cx="${x}" cy="${yy}" r="16" fill="${col}"/>`;for(let i=0;i<8;i++){const a=i*Math.PI/4;s+=`<line x1="${x+22*Math.sin(a)}" y1="${yy-22*Math.cos(a)}" x2="${x+31*Math.sin(a)}" y2="${yy-31*Math.cos(a)}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;}return s;};
+    body+=`<g filter="url(#tsh)"><rect x="${X1}" y="${y}" width="992" height="140" rx="26" fill="${TH.tile2}"/></g>`+sunI(X1+70,y+70,COL.sun)+
+      `<text x="${X1+120}" y="${y+60}" font-size="26" fill="${TH.mute}">${T.sr}</text><text x="${X1+120}" y="${y+104}" font-size="40" font-weight="800" fill="${TH.ink}">${fmt(D.sunrise)}</text>`+
+      `<circle cx="${X2+70}" cy="${y+70}" r="18" fill="none" stroke="${COL.sun}" stroke-width="4"/><line x1="${X2+40}" y1="${y+92}" x2="${X2+100}" y2="${y+92}" stroke="${COL.sun}" stroke-width="4" stroke-linecap="round"/><rect x="${X2+40}" y="${y+93}" width="62" height="20" fill="${TH.tile2}"/>`+
+      `<text x="${X2+120}" y="${y+60}" font-size="26" fill="${TH.mute}">${T.ss}</text><text x="${X2+120}" y="${y+104}" font-size="40" font-weight="800" fill="${TH.ink}">${fmt(D.sunset)}</text>`;
+  }
+  else{
+    const X0=60,X1=1020,span=D.next-D.sunrise,xt=t=>X0+(Math.max(D.sunrise,Math.min(D.next,t))-D.sunrise)/span*(X1-X0);
+    let y=230;
+    y+=16;body+=`<line x1="${X0}" y1="${y}" x2="${X1}" y2="${y}" stroke="${TH.line}" stroke-width="2"/>`;
+    for(let h=0;h<=24;h++){const base=D.sunrise-((D.sunrise+8*3600e3)%3600e3)+h*3600e3;if(base<D.sunrise||base>D.next)continue;const x=xt(base),hr=new Date(base+8*3600e3).getUTCHours(),major=hr%3===0;
+      body+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+(major?14:7)}" stroke="${TH.line}" stroke-width="${major?2.5:1.5}"/>`;
+      if(major&&x-X0>150&&X1-x>150){const lab=(hr%12||12)+(hr<12?" AM":" PM");body+=`<text x="${x}" y="${y+38}" text-anchor="middle" font-size="22" font-weight="600" fill="${TH.mute}">${lab}</text>`;}}
+    {const sl=fmt(D.sunrise,false),nl=fmt(D.next,false),yy=y+40;
+      body+=`<line x1="${X0}" y1="${y-6}" x2="${X0}" y2="${y+16}" stroke="${TH.gold}" stroke-width="4" stroke-linecap="round"/><line x1="${X1}" y1="${y-6}" x2="${X1}" y2="${y+16}" stroke="${TH.gold}" stroke-width="4" stroke-linecap="round"/>`;
+      body+=`<text x="${X0}" y="${yy}" font-size="24" font-weight="800" fill="${TH.gold}">☀ ${sl}</text><text x="${X1}" y="${yy}" text-anchor="end" font-size="24" font-weight="800" fill="${TH.gold}">${nl} ☀</text>`;}
+    const xs=xt(D.sunset);
+    y+=64;const top0=y;const cut=body.length;
+    const rows=[];
+    const kz=KAL.map(k=>({s:D.sunrise+k[0]*part,e:D.sunrise+(k[0]+1)*part,col:k[2],name:k[1]}));
+    rows.push({title:L.dayTitle.replace(/ \(.*\)/,""),col:COL.sun,segs:[{s:D.sunrise,e:D.sunset,fill:C.dayp,name:""},{s:D.sunset,e:D.next,fill:TH.night,name:"Night",flat:true}],kal:kz});
+    rows.push({title:T.tithi,col:COL.tithi,segs:D.tithi.map((s,j)=>({s:s.s,e:s.e,fill:j%2?shade(s.i<15?C.wax:C.wane,-.3):(s.i<15?C.wax:C.wane),name:tithiName(s.i).replace(/^(Shukla|Krishna) /,"")}))});
+    rows.push({title:T.nak,col:COL.nak,segs:D.nak.map((s,j)=>({s:s.s,e:s.e,fill:["#3b82f6","#1e40af","#60a5fa"][j%3],name:short(NAK[s.i])}))});
+    rows.push({title:T.yoga,col:COL.yoga,segs:D.yoga.map((s,j)=>({s:s.s,e:s.e,fill:["#4ade80","#15803d","#86efac"][j%3],name:YOGA[s.i]}))});
+    rows.push({title:T.kar,col:COL.kar,segs:D.karana.map((s,j)=>({s:s.s,e:s.e,fill:["#a78bfa","#6d28d9","#c4b5fd"][j%3],name:karName(s.i)}))});
+    const BH=78,RH=196;
+    rows.forEach((r,ri)=>{const yb=y+38;
+      body+=`<circle cx="${X0+8}" cy="${y+10}" r="8" fill="${r.col}"/><text x="${X0+26}" y="${y+18}" font-size="30" font-weight="800" fill="${r.col}">${esc(r.title)}</text>`;
+      body+=`<g filter="url(#tsh)"><rect x="${X0}" y="${yb}" width="${X1-X0}" height="${BH}" rx="16" fill="${TH.tile}"/></g>`;
+      body+=`<clipPath id="cl${ri}"><rect x="${X0}" y="${yb}" width="${X1-X0}" height="${BH}" rx="16"/></clipPath><g clip-path="url(#cl${ri})">`;
+      r.segs.forEach(sg=>{const xa=xt(sg.s),xb=xt(sg.e);if(xb-xa<1)return;body+=`<rect x="${xa}" y="${yb}" width="${xb-xa}" height="${BH}" fill="${sg.flat?sg.fill:gfill(sg.fill)}"/>`;});
+      (r.kal||[]).forEach(k=>{body+=`<rect x="${xt(k.s)}" y="${yb}" width="${xt(k.e)-xt(k.s)}" height="${BH}" fill="${gfill(k.col)}"/>`;});(r.kal||[]).forEach(k=>{[k.s,k.e].forEach(t=>{if(t>D.sunrise)body+=`<line x1="${xt(t)}" y1="${yb}" x2="${xt(t)}" y2="${yb+BH}" stroke="#ffffff" stroke-width="4"/>`;});});
+      r.segs.forEach((sg,j)=>{if(j>0)body+=`<line x1="${xt(sg.s)}" y1="${yb}" x2="${xt(sg.s)}" y2="${yb+BH}" stroke="${dark?"#13112a":"#ffffff"}" stroke-width="4"/>`;});
+      body+=`</g>`;
+      r.segs.forEach(sg=>{if(!sg.name)return;const xa=xt(sg.s),xb=xt(sg.e),w=xb-xa;let fs=27;while(tW(sg.name,fs)>w-20&&fs>17)fs--;if(tW(sg.name,fs)<=w-16)
+        body+=`<text x="${(xa+xb)/2}" y="${yb+BH/2+fs*.36}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${sg.flat?TH.mute:inkFor(sg.fill)}">${esc(sg.name)}</text>`;});
+      const labs=[];
+      if(r.kal){r.kal.forEach(k=>{labs.push({x:(xt(k.s)+xt(k.e))/2,top:k.name,txt:rng(k.s,k.e),col:k.col,mark:[xt(k.s),xt(k.e)]});});}
+      else r.segs.forEach(sg=>{if(sg.e<D.next)labs.push({x:xt(sg.e),txt:fmt(sg.e,false),col:sg.fill});});
+      labs.sort((a,b)=>a.x-b.x);let lastR=-1e9;
+      labs.forEach(l=>{const fs=26,lines=[];const bx=toHex(l.col),ink=inkFor(bx);if(l.top){let tf=22;const mw=(X1-X0-2*16)/3-24;while(tW(l.top,tf)>mw&&tf>14)tf--;lines.push([l.top,tf,ink,700]);}{lines.push([l.txt,l.mark?27:fs,ink,800]);}
+        const w=l.mark?(X1-X0-2*16)/3:Math.max(...lines.map(q=>tW(q[0],q[1])))+22,h=l.mark?lines.length*31+18:lines.length*30+12;let cx=Math.max(X0+w/2,Math.min(X1-w/2,l.x));if(l.mark){cx=X0+w/2+labs.filter(q=>q.mark).indexOf(l)*(w+16);}else if(cx-w/2<lastR+8)cx=lastR+8+w/2;cx=Math.min(cx,W-14-w/2);lastR=cx+w/2;
+        const ly=yb+BH+16;
+        if(!l.mark)body+=`<line x1="${l.x}" y1="${yb+BH-2}" x2="${l.x}" y2="${ly+2}" stroke="${TH.ink}" stroke-width="2.5"/><circle cx="${l.x}" cy="${yb+BH}" r="5" fill="${TH.ink}"/>`;
+        body+=`<rect x="${cx-w/2}" y="${ly+2}" width="${w}" height="${h}" rx="${Math.min(h/2,18)}" fill="${bx}" filter="url(#tsh)"/>`;
+        lines.forEach((q,i)=>{body+=`<text x="${cx}" y="${l.mark?ly+2+32+i*31:ly+2+31+i*27-(lines.length>1?2:0)}" text-anchor="middle" font-size="${q[1]}" font-weight="${q[3]}" fill="${q[2]}">${esc(q[0])}</text>`;});});
+      y+=RH+(r.kal?52:0);});
+    body=body.slice(0,cut)+`<line x1="${xs}" y1="${top0-6}" x2="${xs}" y2="${y-36}" stroke="${TH.gold}" stroke-width="2" stroke-dasharray="3 7" opacity=".7"/>`+body.slice(cut);
+  }
+  const svg=`<svg id="combo" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">${bg}<defs>${gradDefs()}</defs>${hd}${body}</svg>`;
+  document.body.innerHTML=svg;document.body.style.margin="0";
+})();
+/* ----- rasi chart image (#rasi-light) ----- */
+(function(){const m=HASH.match(/^#rasi-(light|dark)$/);if(!m)return;
+  const dark=m[1]==="dark",TA=false;const PL=__PLANETS__;
+  const TH=dark?{bg1:"#1d1a3f",bg2:"#0e0c22",ink:"#f6f0e1",mute:"#b9b2d6",gold:"#f2b84b",cell:"#221e48",cellOn:"#2b2660",line:"#5a5490",ctr:"#18153a"}
+              :{bg1:"#fffaf0",bg2:"#f1ead9",ink:"#1b1530",mute:"#6b6480",gold:"#a86b12",cell:"#fffdf7",cellOn:"#fff3d9",line:"#4a3a22",ctr:"#ffffff"};
+  const PC={Lagna:"#a86b12",Sun:"#c2410c",Moon:"#1d4ed8",Mars:"#b91c1c",Mercury:"#15803d",Jupiter:"#a16207",Venus:"#be185d",Saturn:"#3730a3",Rahu:"#475569",Ketu:"#7c5a2e"};
+  const PN={Lagna:"Lagna",Sun:"Sun",Moon:"Moon",Mars:"Mars",Mercury:"Mercury",Jupiter:"Jupiter",Venus:"Venus",Saturn:"Saturn",Rahu:"Rahu",Ketu:"Ketu"};
+  const RASI=["Mesham","Rishabam","Mithunam","Kadagam","Simmam","Kanni","Thulam","Viruchigam","Dhanusu","Magaram","Kumbam","Meenam"];
+  const CELL={11:[0,0],0:[0,1],1:[0,2],2:[0,3],3:[1,3],4:[2,3],5:[3,3],6:[3,2],7:[3,1],8:[3,0],9:[2,0],10:[1,0]};
+  const SUN=PL.find(p=>p.n==="Sun").lon,ORB={Moon:12,Mars:17,Mercury:14,Jupiter:11,Venus:10,Saturn:15};
+  PL.forEach(p=>{if(ORB[p.n]){let o=ORB[p.n];if(p.retro&&p.n==="Mercury")o=12;if(p.retro&&p.n==="Venus")o=8;p.comb=Math.abs(((p.lon-SUN+540)%360)-180)<=o;}});
+  const dm=x=>{const d=x%30;let D2=Math.floor(d),M=Math.round((d-D2)*60);if(M===60){D2++;M=0;}return `${D2}°${String(M).padStart(2,"0")}′`;};
+  const W=1080,H=1350,X0=40,Y0=200,G=1000,cs=G/4;let g="";
+  const bg=`<defs><radialGradient id="bgg" cx="50%" cy="25%" r="85%"><stop offset="0" stop-color="${TH.bg1}"/><stop offset="1" stop-color="${TH.bg2}"/></radialGradient>
+    <filter id="tsh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#1a1035" flood-opacity="${dark?.5:.14}"/></filter></defs><rect width="${W}" height="${H}" fill="url(#bgg)"/>`;
+  const hd=`<text x="44" y="60" font-size="24" font-weight="700" fill="${TH.gold}">${esc(L.brand)}</text>
+   <text x="44" y="108" font-size="42" font-weight="800" fill="${TH.ink}">${esc(L.hdate)}</text>
+   <text x="44" y="146" font-size="26" fill="${TH.mute}">Planetary positions at sunrise · ${fmt(D.sunrise)}</text>
+   <line x1="44" y1="172" x2="1036" y2="172" stroke="${TH.gold}" stroke-opacity=".45" stroke-width="2"/>`;
+  g+=`<g filter="url(#tsh)"><rect x="${X0}" y="${Y0}" width="${G}" height="${G}" rx="18" fill="${TH.cell}"/></g>`;
+  const lagR=Math.floor(PL[0].lon/30);
+  for(let r=0;r<12;r++){const [row,col]=CELL[r],x=X0+col*cs,y=Y0+row*cs;
+    const has=PL.filter(p=>Math.floor(p.lon/30)===r).sort((a,b)=>(a.lon-b.lon)||(a.n==="Lagna"?-1:b.n==="Lagna"?1:0));
+    g+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${has.length?TH.cellOn:TH.cell}" stroke="${TH.line}" stroke-width="3"/>`;
+    g+=`<text x="${x+cs-14}" y="${y+cs-14}" text-anchor="end" font-size="22" font-weight="600" fill="${TH.mute}" opacity=".8">${RASI[r]}</text>`;
+    if(r===lagR)g+=`<line x1="${x}" y1="${y+46}" x2="${x+46}" y2="${y}" stroke="${TH.gold}" stroke-width="4"/>`;
+    const n=has.length,sc=n>=4?.72:n===3?.9:1,lh=sc*(n>=3?66:76),top=y+cs/2-(n-1)*lh/2-14*sc;
+    has.forEach((p,i)=>{const yy=top+i*lh,nm=PN[p.n];let fs=Math.round(34*sc);while(nm.length*fs*.56>cs-30&&fs>18)fs--;
+      g+=`<text x="${x+cs/2}" y="${yy}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${PC[p.n]}">${nm}${p.retro?`<tspan font-size="${fs*.6}" dy="-${fs*.38}">R</tspan>`:""}${p.comb?`<tspan font-size="${fs*.6}" dy="${p.retro?fs*.7:fs*.3}">C</tspan>`:""}</text>`;
+      g+=`<text x="${x+cs/2}" y="${yy+sc*31}" text-anchor="middle" font-size="${Math.round(26*sc)}" font-weight="600" fill="${TH.mute}">${dm(p.lon)}</text>`;});
+  }
+  const cx=X0+cs,cy=Y0+cs;g+=`<rect x="${cx}" y="${cy}" width="${cs*2}" height="${cs*2}" fill="${TH.ctr}" stroke="${TH.line}" stroke-width="3"/>`;
+  g+=`<text x="${X0+G/2}" y="${Y0+G/2-60}" text-anchor="middle" font-size="60" font-weight="800" fill="${TH.ink}">Rasi</text>
+      <text x="${X0+G/2}" y="${Y0+G/2-6}" text-anchor="middle" font-size="26" fill="${TH.mute}">${esc(L.longDate)}</text>
+      <text x="${X0+G/2}" y="${Y0+G/2+40}" text-anchor="middle" font-size="28" font-weight="700" fill="${TH.gold}">Sunrise · ${fmt(D.sunrise)}</text>
+      <text x="${X0+G/2}" y="${Y0+G/2+84}" text-anchor="middle" font-size="24" fill="${TH.mute}">Kuala Lumpur</text>`;
+  g+=`<text x="540" y="${Y0+G+70}" text-anchor="middle" font-size="26" fill="${TH.mute}">R = retrograde · C = combust · corner line = Lagna</text>`;
+  const svg=`<svg id="combo" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">${bg}${hd}${g}</svg>`;
+  document.body.innerHTML=svg;document.body.style.margin="0";
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>நாள் நலம் · KL Panchangam</title>
+<meta name="theme-color" content="#a86b12">
+<meta name="description" content="Daily Thirukanitha Panchangam for Kuala Lumpur in Tamil and English">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm, almanac-like, made for a daily glance on a phone
+IDEA: a printed pocket panchangam: one day per page, turn the page
+PICTURE: the day's at-a-glance card itself, full width
+COLOUR and TYPE: the Facebook post palette (cream, deep ink, temple gold); Noto Sans Tamil + Inter
+LAYOUT: brand bar, date strip, view tabs, the day's page; one column, max 620px
+*/
+:root{--bg:#f7f4ec;--panel:#fff;--line:#e7e1d3;--ink:#231e36;--mute:#6b6480;--gold:#a86b12;--gold2:#f2b84b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Tamil",Inter,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.app{max-width:620px;margin:0 auto;padding:0 12px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px 10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+.brand b{display:block;font-size:19px;line-height:1.15}
+.brand small{display:block;font:500 12.5px/1.3 Inter,sans-serif;color:var(--gold);letter-spacing:.3px}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;background:var(--panel);padding:3px}
+.lang button{border:0;background:none;border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px;font-weight:600;color:var(--mute)}
+.lang button[aria-pressed=true]{background:var(--ink);color:#fff}
+.datebar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 6px 20px rgba(60,40,90,.06)}
+.nav{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fffaf0;cursor:pointer;font-size:22px;line-height:1;display:grid;place-items:center}
+.nav:disabled{opacity:.35;cursor:default}
+.when{text-align:center;position:relative}
+.when .d{font-weight:700;font-size:16.5px;line-height:1.25}
+.when .s{font-size:13px;color:var(--mute);line-height:1.3}
+.when label{position:absolute;inset:0;cursor:pointer}
+.when input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 2px 0;flex-wrap:wrap}
+.today{border:0;background:none;color:var(--gold);font-weight:700;font-size:14px;cursor:pointer;padding:8px 4px;min-height:40px}
+.today[hidden]{display:none}
+.sun{font-size:13.5px;color:var(--mute)}
+.sun b{color:var(--ink);font-weight:600}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0 12px;background:#efe8d8;border-radius:14px;padding:4px;position:sticky;top:0;z-index:2}
+.tabs button{border:0;background:none;border-radius:10px;min-height:42px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;padding:4px 2px;line-height:1.2}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 2px 8px rgba(60,40,90,.12)}
+button:focus-visible,input:focus-visible+span{outline:3px solid var(--gold2);outline-offset:2px}
+.stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 24px rgba(60,40,90,.08)}
+.stage.img{aspect-ratio:1080/1350}
+.stage iframe{display:block;width:100%;height:100%;border:0}
+.stage.doc{border:0;background:none;box-shadow:none;border-radius:0}
+.stage.doc iframe{height:1200px}
+.msg{padding:40px 22px;text-align:center;color:var(--mute)}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{flex:1 1 160px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin:8px 2px 0;min-height:1em}
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);line-height:1.55}
+footer b{color:var(--ink);font-weight:600}
+@media (prefers-reduced-motion:no-preference){.stage{transition:opacity .18s}.stage.fade{opacity:.35}}
+@media (max-width:380px){.brand b{font-size:17px}.tabs button{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#231e36"/><circle cx="32" cy="34" r="13" fill="#f2b84b"/><g stroke="#f2b84b" stroke-width="3.2" stroke-linecap="round"><path d="M32 12v5M32 51v5M10 34h5M49 34h5M16.4 18.4l3.6 3.6M44 46l3.6 3.6M16.4 49.6l3.6-3.6M44 22l3.6-3.6"/></g><path d="M8 40h48v16a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8z" fill="#231e36"/><path d="M8 40h48" stroke="#a86b12" stroke-width="2.5"/></svg>
+      <div><b id="appName">நாள் நலம்</b><small>KL Panchangam · Thirukanitham</small></div>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="lta" aria-pressed="true">தமிழ்</button><button id="len" aria-pressed="false">EN</button>
+    </div>
+  </div>
+
+  <div class="datebar">
+    <button class="nav" id="prev" aria-label="Previous day">‹</button>
+    <div class="when"><div class="d" id="dLine">…</div><div class="s" id="sLine"></div>
+      <input type="date" id="pick" aria-label="Choose a date"></div>
+    <button class="nav" id="next" aria-label="Next day">›</button>
+  </div>
+  <div class="row2"><span class="sun" id="sunLine"></span><button class="today" id="today" hidden></button></div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" data-v="glance" aria-selected="true" id="t-glance"></button>
+    <button role="tab" data-v="timeline" aria-selected="false" id="t-timeline"></button>
+    <button role="tab" data-v="details" aria-selected="false" id="t-details"></button>
+    <button role="tab" data-v="rasi" aria-selected="false" id="t-rasi"></button>
+  </div>
+
+  <div class="stage img" id="stage"><div class="msg" id="loading">…</div></div>
+
+  <div class="actions" id="actions">
+    <button class="btn pri" id="share"></button>
+    <button class="btn" id="copy"></button>
+  </div>
+  <div class="note" id="note" role="status"></div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+{
+const T={
+  ta:{glance:"ஒரே பார்வை",timeline:"நேரக்கோடு",details:"விரிவாக",rasi:"ராசி",today:"இன்று",toToday:"இன்றைக்குச் செல்",
+      share:"படத்தைப் பகிர்",copy:"உரையை நகலெடு",shared:"பகிரப்பட்டது",saved:"படம் சேமிக்கப்பட்டது",copied:"நகலெடுக்கப்பட்டது",
+      noShare:"இந்தச் சாளரத்தில் பகிர முடியவில்லை. நிறுவிய செயலியில் பகிரலாம்.",noCopy:"நகலெடுக்க முடியவில்லை",
+      out:"இந்தத் தேதிக்கான பஞ்சாங்கம் இன்னும் சேர்க்கப்படவில்லை.",range:"கிடைக்கும் தேதிகள்",
+      sr:"சூரிய உதயம்",ss:"அஸ்தமனம்",tithi:"திதி",nak:"நட்சத்திரம்",rahu:"இராகு காலம்",
+      foot:"<b>நாள் நலம் - KL Panchangam</b>. திருக்கணிதம் (லாகிரி அயனாம்சம்), கோலாலம்பூர் சூரிய உதயம் முதல் அடுத்த சூரிய உதயம் வரை. நேரங்கள் மலேசிய நேரம்.",
+      load:"ஏற்றுகிறது…",err:"தரவை ஏற்ற முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்."},
+  en:{glance:"At a glance",timeline:"Timeline",details:"Details",rasi:"Rasi chart",today:"Today",toToday:"Go to today",
+      share:"Share image",copy:"Copy summary",shared:"Shared",saved:"Image saved",copied:"Copied",
+      noShare:"Sharing is not available in this window. It works in the installed app.",noCopy:"Could not copy",
+      out:"The panchangam for this date has not been added yet.",range:"Dates available",
+      sr:"Sunrise",ss:"Sunset",tithi:"Tithi",nak:"Nakshatra",rahu:"Rahu Kalam",
+      foot:"<b>நாள் நலம் - KL Panchangam</b>. Thirukanitham (Lahiri ayanamsa), Kuala Lumpur, sunrise to next sunrise. All times are Malaysia Time.",
+      load:"Loading…",err:"Could not load the data. Please check your connection."}
+};
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang=store.get("klp-lang","ta"),view=store.get("klp-view","glance"),DATA=null,KEYS=[],cur=null;
+const TPL={};
+const iso=d=>d.toISOString().slice(0,10);
+const todayMY=()=>iso(new Date(Date.now()+8*3600e3));
+const addDays=(k,n)=>{const d=new Date(k+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return iso(d);};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* names for the copied text summary */
+const N={
+ en:{tithi:["Prathama","Dvitiya","Tritiya","Chaturthi","Panchami","Shashti","Saptami","Ashtami","Navami","Dashami","Ekadashi","Dvadashi","Trayodashi","Chaturdashi"],
+     nak:["Aswini","Bharani","Karthigai","Rohini","Mirugasirisham","Thiruvathirai","Punarpoosam","Poosam","Ayilyam","Magam","Pooram","Uthiram","Hastham","Chithirai","Swathi","Visakam","Anusham","Kettai","Moolam","Pooradam","Uthiradam","Thiruvonam","Avittam","Sathayam","Poorattathi","Uthirattathi","Revathi"],
+     wax:"Shukla ",wane:"Krishna ",full:"Pournami",new:"Amavasya"},
+ ta:{tithi:["பிரதமை","துவிதியை","திருதியை","சதுர்த்தி","பஞ்சமி","சஷ்டி","சப்தமி","அஷ்டமி","நவமி","தசமி","ஏகாதசி","துவாதசி","திரயோதசி","சதுர்த்தசி"],
+     nak:["அசுவினி","பரணி","கார்த்திகை","ரோகிணி","மிருகசீரிடம்","திருவாதிரை","புனர்பூசம்","பூசம்","ஆயில்யம்","மகம்","பூரம்","உத்திரம்","அஸ்தம்","சித்திரை","சுவாதி","விசாகம்","அனுஷம்","கேட்டை","மூலம்","பூராடம்","உத்திராடம்","திருவோணம்","அவிட்டம்","சதயம்","பூரட்டாதி","உத்திரட்டாதி","ரேவதி"],
+     wax:"வளர்பிறை ",wane:"தேய்பிறை ",full:"பௌர்ணமி",new:"அமாவாசை"}};
+const tName=(i,l)=>{const k=i%15,n=N[l];if(k===14)return i<15?n.full:n.new;return (i<15?n.wax:n.wane)+n.tithi[k];};
+const tm=(ms,l)=>{const d=new Date(ms+30e3+8*3600e3);let h=d.getUTCHours();const m=String(d.getUTCMinutes()).padStart(2,"0");
+  if(l==="ta"){const ap=h<4?"இரவு":h<12?"காலை":h<16?"மதியம்":h<19?"மாலை":"இரவு";return `${ap} ${h%12||12}:${m}`;}
+  return `${h%12||12}:${m} ${h<12?"AM":"PM"}`;};
+
+function setTexts(){
+  const t=T[lang];document.documentElement.lang=lang;
+  $("lta").setAttribute("aria-pressed",lang==="ta");$("len").setAttribute("aria-pressed",lang==="en");
+  ["glance","timeline","details","rasi"].forEach(v=>$("t-"+v).textContent=t[v]);
+  $("share").textContent=t.share;$("copy").textContent=t.copy;$("foot").innerHTML=t.foot+(KEYS.length?`<br>${t.range}: ${KEYS[0]} – ${KEYS[KEYS.length-1]}.`:"");
+  $("today").textContent=t.toToday;
+}
+function header(){
+  const t=T[lang],rec=DATA&&DATA[cur];
+  $("prev").disabled=!DATA||cur<=KEYS[0];$("next").disabled=!DATA||cur>=KEYS[KEYS.length-1];
+  $("pick").value=cur;$("today").hidden=cur===todayMY();
+  if(!rec){$("dLine").textContent=cur;$("sLine").textContent="";$("sunLine").textContent="";return;}
+  const L=rec.M[lang];$("dLine").textContent=(cur===todayMY()?t.today+" · ":"")+L.hdate;$("sLine").textContent=L.sub;
+  $("sunLine").innerHTML=`${t.sr} <b>${esc(tm(rec.D.sunrise,lang))}</b> · ${t.ss} <b>${esc(tm(rec.D.sunset,lang))}</b>`;
+}
+function build(rec,mode){
+  const css=mode==="details"
+    ?"<style>header{display:none}.wrap{padding:0 0 10px}.grid{margin-top:0;gap:14px}body{background:transparent}</style>"
+    :"<style>html,body{margin:0;background:#f7f4ec;overflow:hidden}#combo{display:block;width:100%;height:auto}</style>";
+  return TPL[lang].replace("__HASH__",mode==="details"?"":"#"+mode+"-light")
+    .replace(/__DATA__/g,()=>JSON.stringify(rec.D)).replace(/__PLANETS__/g,()=>JSON.stringify(rec.PL)).replace(/__META__/g,()=>JSON.stringify(rec.M))
+    .replace("</head>",css+"</head>");
+}
+async function getTpl(l){if(!TPL[l]){const r=await fetch("tpl_"+l+".html");if(!r.ok)throw new Error("tpl");TPL[l]=await r.text();}return TPL[l];}
+let seq=0;
+async function render(){
+  const my=++seq,t=T[lang];header();setTexts();
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===view));
+  const st=$("stage");$("note").textContent="";
+  const rec=DATA&&DATA[cur];
+  $("actions").style.display=rec?"":"none";$("share").style.display=view==="details"?"none":"";
+  if(!rec){st.className="stage";st.innerHTML=`<div class="msg">${DATA?t.out:t.load}</div>`;return;}
+  st.classList.add("fade");
+  try{await getTpl(lang);}catch(e){st.className="stage";st.innerHTML=`<div class="msg">${t.err}</div>`;return;}
+  if(my!==seq)return;
+  const f=document.createElement("iframe");f.title=t[view];f.setAttribute("scrolling","no");
+  f.srcdoc=build(rec,view);
+  st.className="stage "+(view==="details"?"doc":"img");st.innerHTML="";st.appendChild(f);
+  if(view==="details"){
+    const fit=()=>{try{const h=f.contentDocument.documentElement.scrollHeight;if(h)f.style.height=h+"px";}catch(e){}};
+    f.addEventListener("load",()=>{fit();setTimeout(fit,400);setTimeout(fit,1500);
+      try{const ro=new ResizeObserver(fit);ro.observe(f.contentDocument.body);}catch(e){}});
+  }
+}
+function go(k){cur=k;store.set("klp-view",view);render();}
+
+/* share the current image as a PNG */
+async function sharePng(){
+  const t=T[lang],f=document.querySelector("#stage iframe");
+  try{
+    const svg=f.contentDocument.getElementById("combo").cloneNode(true);
+    svg.setAttribute("font-family",lang==="ta"?"'Noto Sans Tamil','Tamil Sangam MN','Latha',Inter,Arial,sans-serif":"Inter,'Helvetica Neue',Arial,sans-serif");
+    svg.setAttribute("width","1080");svg.setAttribute("height","1350");
+    const xml=new XMLSerializer().serializeToString(svg);
+    const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml);
+    await img.decode();
+    const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;cv.getContext("2d").drawImage(img,0,0,1080,1350);
+    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+    const name=`KL-Panchangam-${cur}-${view}-${lang}.png`;
+    const file=new File([blob],name,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:DATA[cur].M[lang].hdate});$("note").textContent=t.shared;return;}
+    const dl=window.claude&&window.claude.use?await window.claude.use("downloads").catch(()=>null):null;
+    if(dl){try{await dl.save({filename:name,data:blob});}catch(e1){await dl.save({filename:name,data:new Uint8Array(await blob.arrayBuffer())});}$("note").textContent=t.saved;return;}
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    $("note").textContent=t.saved;
+  }catch(e){if(e&&e.name==="AbortError")return;$("note").textContent=t.noShare;}
+}
+function summary(){
+  const r=DATA[cur],l=lang,t=T[l],L=r.M[l],D=r.D,M=r.M;
+  const part=(D.sunset-D.sunrise)/8,rk=D.sunrise+M.kal[0]*part;
+  const seg=(arr,f)=>arr.map((s,i)=>`${f(s.i)}${i<arr.length-1?(l==="ta"?` (${tm(s.e,l)} வரை)`:` (until ${tm(s.e,l)})`):""}`).join(l==="ta"?", பிறகு ":", then ");
+  return [`📅 ${L.hdate}`,L.brand,L.sub,"",
+    `🌅 ${t.sr}: ${tm(D.sunrise,l)} · ${t.ss}: ${tm(D.sunset,l)}`,
+    `${t.tithi}: ${seg(D.tithi,i=>tName(i,l))}`,
+    `${t.nak}: ${seg(D.nak,i=>N[l].nak[i])}`,
+    `${t.rahu}: ${tm(rk,l)} – ${tm(rk+part,l)}`].join("\n");
+}
+async function copyText(){const t=T[lang];try{await navigator.clipboard.writeText(summary());$("note").textContent=t.copied;}catch(e){$("note").textContent=t.noCopy;}}
+
+$("lta").onclick=()=>{lang="ta";store.set("klp-lang",lang);render();};
+$("len").onclick=()=>{lang="en";store.set("klp-lang",lang);render();};
+$("prev").onclick=()=>go(addDays(cur,-1));
+$("next").onclick=()=>go(addDays(cur,1));
+$("today").onclick=()=>go(todayMY());
+$("pick").onchange=e=>{if(e.target.value)go(e.target.value);};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{view=b.dataset.v;go(cur);});
+$("share").onclick=sharePng;$("copy").onclick=copyText;
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft"&&!$("prev").disabled)$("prev").click();if(e.key==="ArrowRight"&&!$("next").disabled)$("next").click();});
+let sx=null;document.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;},{passive:true});
+document.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>70){(dx<0?$("next"):$("prev")).disabled||(dx<0?$("next"):$("prev")).click();}},{passive:true});
+
+if(!["glance","timeline","details","rasi"].includes(view))view="glance";
+cur=todayMY();setTexts();render();
+fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{DATA=d;KEYS=Object.keys(d).sort();
+  if(cur<KEYS[0])cur=KEYS[0];if(cur>KEYS[KEYS.length-1])cur=KEYS[KEYS.length-1];
+  $("pick").min=KEYS[0];$("pick").max=KEYS[KEYS.length-1];render();})
+ .catch(()=>{$("stage").innerHTML=`<div class="msg">${T[lang].err}</div>`;});
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+}
+</script>
+</body>
+</html>
